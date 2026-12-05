@@ -1,0 +1,13 @@
+{
+  "name": "selfping-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action that texts your own phone through SelfPing.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

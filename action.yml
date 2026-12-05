@@ -1,0 +1,27 @@
+name: SelfPing text alert
+description: Text your own phone from a workflow, for example when a deploy fails or a long job finishes.
+author: Brett Schneider
+branding:
+  icon: smartphone
+  color: orange
+inputs:
+  message:
+    description: The text to send. Anything over 1600 characters is trimmed.
+    required: true
+  api-key:
+    description: Your SelfPing API key. Store it as a repository secret and pass it as secrets.SELFPING_API_KEY.
+    required: true
+  fail-on-error:
+    description: Set to true to fail the step when the text is not sent. By default a failed text is a warning and the step passes.
+    required: false
+    default: "false"
+outputs:
+  sent:
+    description: true when SelfPing accepted the text, otherwise false.
+  remaining:
+    description: Texts left this month. Empty for a key without a monthly limit or when the text was not sent.
+  error-code:
+    description: The reason the text was not sent, such as invalid_key or out_of_credits. Empty when it was sent.
+runs:
+  using: node24
+  main: index.js

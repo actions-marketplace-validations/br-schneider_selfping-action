@@ -1,0 +1,46 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --test
+
+  runner:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Run the action with a key that does not exist
+        id: ping
+        uses: ./
+        with:
+          api-key: aaaaaaaaaaaaaaaaaaaaaa
+          message: "selfping-action check on ${{ matrix.os }}"
+      - name: Expect a rejected key and a passing step
+        shell: bash
+        env:
+          SENT: ${{ steps.ping.outputs.sent }}
+          CODE: ${{ steps.ping.outputs.error-code }}
+        run: |
+          test "$SENT" = "false"
+          test "$CODE" = "invalid_key"
